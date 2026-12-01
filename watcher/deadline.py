@@ -67,6 +67,6 @@ def parse_deadline(text: str | None, received: date) -> date | None:
             return None
     except ValueError:  # "31.02.2026" is a typo in the mail; skip the deadline instead of crashing the run
         return None
-    if d and "önce" in t:
+    if d and re.search(r"\bönce\b", t):  # the word, not "öncelikli" in the same sentence
         d -= timedelta(days=1)
     return d

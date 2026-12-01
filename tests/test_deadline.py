@@ -48,3 +48,8 @@ def test_no_date():
 def test_impossible_date_is_none_not_a_crash():
     assert parse_deadline("Son başvuru tarihi: 31.02.2026", date(2026, 2, 1)) is None
     assert parse_deadline("31 Şubat 2026 tarihine kadar", date(2026, 2, 1)) is None
+
+
+def test_oncelikli_is_not_once():
+    assert parse_deadline("27 Eylül tarihine kadar, öncelikli değerlendirilir", date(2026, 9, 20)) == date(2026, 9, 27)
+    assert parse_deadline("27 Eylül ÖNCELİKLİ, tarihinden önce", date(2026, 9, 20)) == date(2026, 9, 26)
