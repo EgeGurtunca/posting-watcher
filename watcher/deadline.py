@@ -6,7 +6,7 @@ wrong and easy to test:
 - The year is usually missing: take the nearest such date to the day the mail arrived.
 - The day number is sometimes missing ("Eylül CUMARTESİ tarihinden önce"): take the first such weekday of
   that month on or after the mail date.
-- Other senders write "18 Ekim 2026" or "09.09.2026".
+- Other senders write "18 Ekim 2026", "09.09.2026" or "09/09/2026".
 """
 import re
 from datetime import date, timedelta
@@ -19,7 +19,7 @@ def _alternation(words: list[str]) -> str:
     return "|".join(sorted(words, key=len, reverse=True))  # "cumartesi" before "cuma", "pazartesi" before "pazar"
 
 
-NUMERIC = re.compile(r"\b(\d{1,2})\.(\d{1,2})\.(\d{4})\b")
+NUMERIC = re.compile(r"\b(\d{1,2})([./])(\d{1,2})\2(\d{4})\b")  # the same separator twice
 WORDS = re.compile(rf"(?:\b(\d{{1,2}})\s+)?\b({_alternation(MONTHS)})\b(?:\s+(\d{{4}}))?(?:\s+({_alternation(WEEKDAYS)})\b)?")
 
 
@@ -51,7 +51,7 @@ def parse_deadline(text: str | None, received: date) -> date | None:
     t = tr_lower(text)
     try:
         if m := NUMERIC.search(t):
-            d = date(int(m[3]), int(m[2]), int(m[1]))
+            d = date(int(m[4]), int(m[3]), int(m[1]))
         elif m := WORDS.search(t):
             day, month_name, year, weekday = m.groups()
             month = MONTHS.index(month_name) + 1

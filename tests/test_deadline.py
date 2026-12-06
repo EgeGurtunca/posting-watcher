@@ -20,6 +20,7 @@ CASES = [
     # other senders
     ("Programa Son Başvuru Tarihi : 18 Ekim 2026", date(2026, 9, 22), date(2026, 10, 18)),
     ("Son başvuru tarihi: 09.09.2026", date(2026, 8, 27), date(2026, 9, 9)),
+    ("Son başvuru tarihi: 09/09/2026", date(2026, 8, 27), date(2026, 9, 9)),       # not in the export, a common form
     ("➡Son Başvuru Tarihi: 15 Temmuz 2026 - 23.59", date(2026, 7, 10), date(2026, 7, 15)),
 ]
 

@@ -166,7 +166,7 @@ comma-separated list of path parts (for example `\steamapps\common,\Epic Games`)
 pytest
 ```
 
-50 tests, no network: every deadline phrasing from the three months of mail (an impossible date like
+51 tests, no network: every deadline phrasing from the three months of mail and 09/09/2026 (an impossible date like
 31.02 is skipped, not a crash; "öncelikli" is not "önce"), the notify rule, reading
 plain and HTML-only `.eml` files (Outlook's conditional comments kept out of the text, a subject folded
 the Exchange way, the same mail saved twice, read once),
