@@ -27,7 +27,8 @@ DIGEST_HOUR = 21
 
 def load_env(path: Path = ROOT / ".env") -> None:
     if path.exists():
-        for line in path.read_text(encoding="utf-8").splitlines():
+        for line in path.read_text(encoding="utf-8-sig").splitlines():
+            # utf-8-sig: Notepad and PowerShell save .env with a BOM, which would glue itself to the first key
             key, sep, value = line.partition("=")
             if sep and not key.strip().startswith("#"):
                 os.environ.setdefault(key.strip(), value.strip())

@@ -130,6 +130,14 @@ def test_load_env_reads_key_values_and_ignores_comments(tmp_path, monkeypatch):
     assert os.environ["WATCH_FOLDER"] == "C:/x"
 
 
+def test_load_env_skips_the_bom_notepad_writes(tmp_path, monkeypatch):
+    monkeypatch.delenv("WATCH_FOLDER", raising=False)
+    (tmp_path / ".env").write_text("WATCH_FOLDER=C:/x\n", encoding="utf-8-sig")
+    run.load_env(tmp_path / ".env")
+
+    assert os.environ["WATCH_FOLDER"] == "C:/x"
+
+
 def test_when_says_today_and_tomorrow():
     assert notify.when(date(2026, 9, 25), date(2026, 9, 25)).endswith("(bugün)")
     assert notify.when(date(2026, 9, 26), date(2026, 9, 25)) == "26 Eylül Cmt (yarın)"
