@@ -7,6 +7,7 @@ wrong and easy to test:
 - The day number is sometimes missing ("Eylül CUMARTESİ tarihinden önce"): take the first such weekday of
   that month on or after the mail date.
 - Other senders write "18 Ekim 2026", "09.09.2026" or "09/09/2026".
+- A range ("1 Ekim - 15 Ekim 2026") ends on its last day.
 """
 import re
 from datetime import date, timedelta
@@ -21,6 +22,18 @@ def _alternation(words: list[str]) -> str:
 
 NUMERIC = re.compile(r"\b(\d{1,2})([./])(\d{1,2})\2(\d{4})\b")  # the same separator twice
 WORDS = re.compile(rf"(?:\b(\d{{1,2}})\s+)?\b({_alternation(MONTHS)})\b(?:\s+(\d{{4}}))?(?:\s+({_alternation(WEEKDAYS)})\b)?")
+
+RANGE = re.compile(r"\s*(?:[-–—]|ile|ve|['’]?[dt][ae]n)\s*")  # what stands between the two dates of a range
+
+
+def _find(pattern: re.Pattern, t: str) -> re.Match | None:
+    """The first date, or the last one of the range it opens."""
+    found = None
+    for m in pattern.finditer(t):
+        if found and not RANGE.fullmatch(t[found.end():m.start()]):
+            break
+        found = m
+    return found
 
 
 def tr_lower(text: str) -> str:
@@ -50,9 +63,9 @@ def parse_deadline(text: str | None, received: date) -> date | None:
         return None
     t = tr_lower(text)
     try:
-        if m := NUMERIC.search(t):
+        if m := _find(NUMERIC, t):
             d = date(int(m[4]), int(m[3]), int(m[1]))
-        elif m := WORDS.search(t):
+        elif m := _find(WORDS, t):
             day, month_name, year, weekday = m.groups()
             month = MONTHS.index(month_name) + 1
             if day and year:

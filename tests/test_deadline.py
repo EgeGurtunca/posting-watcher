@@ -54,3 +54,18 @@ def test_impossible_date_is_none_not_a_crash():
 def test_oncelikli_is_not_once():
     assert parse_deadline("27 Eylül tarihine kadar, öncelikli değerlendirilir", date(2026, 9, 20)) == date(2026, 9, 27)
     assert parse_deadline("27 Eylül ÖNCELİKLİ, tarihinden önce", date(2026, 9, 20)) == date(2026, 9, 26)
+
+
+@pytest.mark.parametrize("text", [
+    "Başvurular 1 Ekim - 15 Ekim 2026 tarihleri arasında",
+    "01.10.2026 – 15.10.2026",
+    "1 Ekim ile 15 Ekim tarihleri arasında",
+    "1 Ekim'den 15 Ekim'e kadar",
+    "1-15 Ekim 2026",
+])
+def test_a_date_range_ends_on_its_last_day(text):
+    assert parse_deadline(text, date(2026, 10, 5)) == date(2026, 10, 15)
+
+
+def test_a_second_date_that_is_not_a_range_is_ignored():
+    assert parse_deadline("Son başvuru 15 Ekim 2026, mülakatlar 20 Ekim 2026", date(2026, 10, 5)) == date(2026, 10, 15)
