@@ -62,6 +62,8 @@ def test_oncelikli_is_not_once():
     "1 Ekim ile 15 Ekim tarihleri arasında",
     "1 Ekim'den 15 Ekim'e kadar",
     "1-15 Ekim 2026",
+    "1 Ekim 2026 tarihinden 15 Ekim 2026 tarihine kadar",
+    "01.10.2026 tarihinden 15.10.2026 tarihine kadar",
 ])
 def test_a_date_range_ends_on_its_last_day(text):
     assert parse_deadline(text, date(2026, 10, 5)) == date(2026, 10, 15)

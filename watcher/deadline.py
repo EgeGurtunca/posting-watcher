@@ -23,7 +23,7 @@ def _alternation(words: list[str]) -> str:
 NUMERIC = re.compile(r"\b(\d{1,2})([./])(\d{1,2})\2(\d{4})\b")  # the same separator twice
 WORDS = re.compile(rf"(?:\b(\d{{1,2}})\s+)?\b({_alternation(MONTHS)})\b(?:\s+(\d{{4}}))?(?:\s+({_alternation(WEEKDAYS)})\b)?")
 
-RANGE = re.compile(r"\s*(?:[-–—]|ile|ve|['’]?[dt][ae]n)\s*")  # what stands between the two dates of a range
+RANGE = re.compile(r"\s*(?:[-–—]|ile|ve|['’]?[dt][ae]n|tarihinden)\s*")  # what stands between the two dates of a range
 
 
 def _find(pattern: re.Pattern, t: str) -> re.Match | None:
