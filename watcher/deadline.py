@@ -3,6 +3,7 @@
 The model copies the sentence word for word; this turns it into a date, because the rules are easy to get
 wrong and easy to test:
 - "27 Eylül PAZAR tarihine kadar" includes that day; "26 Eylül CUMARTESİ tarihinden önce" means the 25th.
+- "15 Ekim saat 17:00'den önce" is still the 15th: there "önce" is about the hour, not the day.
 - The year is usually missing: take the nearest such date to the day the mail arrived.
 - The day number is sometimes missing ("Eylül CUMARTESİ tarihinden önce"): take the first such weekday of
   that month on or after the mail date.
@@ -24,6 +25,9 @@ NUMERIC = re.compile(r"\b(\d{1,2})([./])(\d{1,2})\2(\d{4})\b")  # the same separ
 WORDS = re.compile(rf"(?:\b(\d{{1,2}})\s+)?\b({_alternation(MONTHS)})\b(?:\s+(\d{{4}}))?(?:\s+({_alternation(WEEKDAYS)})\b)?")
 
 RANGE = re.compile(r"\s*(?:[-–—]|ile|ve|['’]?[dt][ae]n|tarihinden)\s*")  # what stands between the two dates of a range
+
+# "17:00'den önce", "saat 17'den önce": before an hour of that day. Midnight (00:00) does mean the day before.
+BEFORE_HOUR = re.compile(r"(?:\bsaat\s+(?!00)\d{1,2}|\b(?!00)\d{1,2}[.:]\d{2})\s*(?:['’]?[dt][ae]n|saatinden)\s+önce\b")
 
 
 def _find(pattern: re.Pattern, t: str) -> re.Match | None:
@@ -80,6 +84,6 @@ def parse_deadline(text: str | None, received: date) -> date | None:
             return None
     except ValueError:  # "31.02.2026" is a typo in the mail; skip the deadline instead of crashing the run
         return None
-    if d and re.search(r"\bönce\b", t):  # the word, not "öncelikli" in the same sentence
+    if d and re.search(r"\bönce\b", BEFORE_HOUR.sub("", t)):  # the word, not "öncelikli" in the same sentence
         d -= timedelta(days=1)
     return d

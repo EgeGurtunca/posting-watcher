@@ -71,3 +71,18 @@ def test_a_date_range_ends_on_its_last_day(text):
 
 def test_a_second_date_that_is_not_a_range_is_ignored():
     assert parse_deadline("Son başvuru 15 Ekim 2026, mülakatlar 20 Ekim 2026", date(2026, 10, 5)) == date(2026, 10, 15)
+
+
+@pytest.mark.parametrize("text", [
+    "15 Ekim 2026 saat 17:00'den önce",
+    "15 Ekim PERŞEMBE 23.59’dan önce",
+    "15.10.2026 saat 17'den önce",
+    "15 Ekim 2026, 17:00 saatinden önce",
+])
+def test_before_an_hour_is_still_that_day(text):
+    assert parse_deadline(text, date(2026, 10, 5)) == date(2026, 10, 15)
+
+
+def test_before_a_numeric_date_or_midnight_is_the_day_before():
+    assert parse_deadline("15.10.2026'dan önce", date(2026, 10, 5)) == date(2026, 10, 14)
+    assert parse_deadline("15 Ekim 2026 saat 00:00'dan önce", date(2026, 10, 5)) == date(2026, 10, 14)

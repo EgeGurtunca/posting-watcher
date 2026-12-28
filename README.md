@@ -68,7 +68,8 @@ easy to test: "27 Eylül PAZAR tarihine **kadar**" includes that day, "26 Eylül
 **önce**" means the 25th, the year is never written, and three mails in three months left out the day
 number entirely ("Eylül CUMARTESİ tarihinden önce", so: the first Saturday of September after the mail
 arrived). Python's `str.lower()` also turns "SALI" (Tuesday) into "sali" instead of "salı", which breaks
-the weekday match; Turkish needs its own lowercasing.
+the weekday match; Turkish needs its own lowercasing. "Saat 17:00'den önce" is before an hour, not before the
+day: reading it as the day before would drop a posting on its last day.
 
 **Failing loudly.** A watcher that fails silently looks exactly like a quiet week, and a quiet week is when I
 would stop checking. So: a missing watch folder is an error, not an empty inbox (`Path.glob` on a folder
@@ -166,8 +167,8 @@ comma-separated list of path parts (for example `\steamapps\common,\Epic Games`)
 pytest
 ```
 
-58 tests, no network: every deadline phrasing from the three months of mail, 09/09/2026 and date ranges (an impossible date like
-31.02 is skipped, not a crash; "öncelikli" is not "önce"), the notify rule, reading
+65 tests, no network: every deadline phrasing from the three months of mail, 09/09/2026 and date ranges (an impossible date like
+31.02 is skipped, not a crash; "öncelikli" is not "önce", and "saat 17:00'den önce" is still that day), the notify rule, reading
 plain and HTML-only `.eml` files (Outlook's conditional comments kept out of the text, a subject folded
 the Exchange way, the same mail saved twice, read once),
 the Gmail bridge against a fake IMAP server (attachments saved before the mail is marked read, only `.eml`
