@@ -10,7 +10,7 @@ import hashlib
 import imaplib
 import os
 from email import policy
-from pathlib import Path
+from pathlib import Path, PureWindowsPath
 
 HOST = "imap.gmail.com"
 SUBJECT = "posting-watcher"  # what the flow puts in the subject; anything else in that inbox is left alone
@@ -26,7 +26,8 @@ def eml_attachments(raw: bytes) -> list[tuple[str, bytes]]:
             data = part.get_payload(decode=True)
         else:
             continue
-        name = Path(part.get_filename() or "").name  # .name: an attachment must not choose where it is written
+        # .name: an attachment must not choose where it is written; PureWindowsPath cuts at both / and \ on any system
+        name = PureWindowsPath(part.get_filename() or "").name
         if not name.lower().endswith(".eml"):
             name = hashlib.sha1(data).hexdigest()[:16] + ".eml"
         out.append((name, data))
